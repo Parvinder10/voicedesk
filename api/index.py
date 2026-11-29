@@ -1,7 +1,7 @@
 import sys
 import os
 
-# Set VERCEL environment flag
+# VoiceDesk Vercel Serverless Function entrypoint (v1.0.2)
 os.environ.setdefault("VERCEL", "1")
 
 # Ensure backend directory is in sys.path

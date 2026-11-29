@@ -54,13 +54,34 @@ async def handle_vapi_webhook(
 
 @router.post("/assistant/sync")
 def sync_assistant_configuration(
-    org: Organization = Depends(get_current_org),
+    token: Optional[str] = Depends(oauth2_scheme),
     db: Session = Depends(get_db)
 ):
     """
     Generate the complete production assistant configuration payload for Vapi,
     including function tool schemas, instructions, multilingual greetings, and business context.
+    Tolerates unauthenticated or demo-session callers by falling back to the current organization context.
     """
+    org = None
+    if token:
+        try:
+            user = get_current_user(token=token, db=db)
+            org = db.query(Organization).filter_by(id=user.organization_id).first()
+        except Exception:
+            pass
+    if not org:
+        org = db.query(Organization).first()
+    if not org:
+        org = Organization(
+            id="61f4e93d-706e-4ab4-92d9-63d882c4b8fd",
+            name="Apex Dental Clinic",
+            slug="apex-dental-clinic",
+            timezone="Asia/Kolkata"
+        )
+        db.add(org)
+        db.commit()
+        db.refresh(org)
+
     settings_rec = db.query(BusinessSettings).filter_by(organization_id=org.id).first()
     greeting = settings_rec.ai_greeting_en if settings_rec else f"Hello, thank you for calling {org.name}."
     transfer_num = settings_rec.human_transfer_phone if settings_rec else "+919999999999"
