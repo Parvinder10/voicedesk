@@ -2,7 +2,7 @@ from typing import Dict, Any, Optional
 from fastapi import APIRouter, Depends, Request, Header, Query, status
 from sqlalchemy.orm import Session
 from app.database import get_db
-from app.core.deps import get_current_org, verify_vapi_secret
+from app.core.deps import get_current_org, verify_vapi_secret, oauth2_scheme, get_current_user
 from app.models import Organization, BusinessSettings
 from app.services.vapi_service import VapiService
 from app.config import settings
